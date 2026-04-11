@@ -1,4 +1,4 @@
-const User = require('../models/user2');
+const User = require('../models/user');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 
@@ -6,10 +6,10 @@ const jwt = require('jsonwebtoken');
 // register here
 exports.register = async (req, res) => {
     try {
-        const { name, email, password, role } = req.body;
+        const { title, email, password, role } = req.body;
 
         // validation
-        if (!name || !email || !password) {
+        if (!title || !email || !password) {
             return res.status(400).json({ message: "All fields are required" });
         }
 
@@ -25,7 +25,7 @@ exports.register = async (req, res) => {
 
         // create user
         const user = new User({
-            name,
+            title,
             email,
             password: hashedPassword,
             role
@@ -62,7 +62,7 @@ exports.login = async (req, res) => {
         const token = jwt.sign({
             id: user._id,
             role: user.role
-        }, process.env.JWT_SECRET_KEY, { expiresIn: '10m' });
+        }, process.env.JWT_SECRET_KEY, { expiresIn: '30m' });
 
         res.status(200).json({
             message: "Login successful",

@@ -6,6 +6,6 @@ const librarianController = require('../controllers/librarianController');
 
 // all the routes related to liberian
 router.get('/', librarianController.getLibrarians);
-router.post('//add', librarianController.createLibrarian);
+router.post('/add', librarianController.createLibrarian);
 
 module.exports = router;

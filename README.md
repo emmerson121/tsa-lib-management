@@ -1,6 +1,4 @@
 # tsa-lib-management
-TS Academy Library Management Assignment
-
 TS Academy Assignment on School Library Management  API
 
 Tech Stack:

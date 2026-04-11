@@ -15,7 +15,7 @@ router.put('/:id', authMiddleware, checkRole('libraryAttendant'), bookController
 router.delete('/:id', authMiddleware, checkRole('libraryAttendant'), bookController.deleteBook);
 
 // borrow and return book
-router.patch('/borrow/:id', authMiddleware, checkRole('student'), bookController.borrowBook);
+router.post('/borrow/:id', authMiddleware, checkRole('student'), bookController.borrowBook);
 router.post('/return/:id', authMiddleware, checkRole('student'), bookController.returnBook);
 
 module.exports = router;
