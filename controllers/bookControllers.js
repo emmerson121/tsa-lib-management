@@ -7,20 +7,27 @@ exports.getAllBooks = async (req, res) => {
     try {
         // Get query params
         const page = parseInt(req.query.page) || 1;
-        const limit = parseInt(req.query.limit) || 5;
-
+        const limit = parseInt(req.query.limit) || 12;
         const skip = (page - 1) * limit;
 
+        const sortBy = req.query.sortBy || 'createdAt';
+        const sortOrder = req.query.sortOrder === 'asc' ? 1 : -1;
+        const totalBooks = await BookInfo.countDocuments();
+        const totalPages = Math.ceil(totalBooks / limit);
+
+        const sortObj = {};
+        sortObj[sortBy] = sortOrder
+
         // Fetch paginated books
-        const books = await BookInfo.find()
-            .skip(skip)
-            .limit(limit)
-            .populate('authors')
-            .populate('borrowedBy')
-            .populate('issuedBy');
+        const books = await BookInfo.find().sort(sortObj).skip(skip).limit(limit)
+            // .skip(skip)
+            // .limit(limit)
+            // .populate('authors')
+            // .populate('borrowedBy')
+            // .populate('issuedBy');
 
         // Total count
-        const totalBooks = await BookInfo.countDocuments();
+        
 
         // const books = await BookInfo.find()
         //     .populate('authors')
@@ -28,9 +35,10 @@ exports.getAllBooks = async (req, res) => {
         //     .populate('issuedBy');
 
         res.status(200).json({
-            totalBooks,
-            currentPage: page,
-            totalPages: Math.ceil(totalBooks / limit),
+            success: true,
+             currentPage: page,
+            totalBooks: totalBooks,
+            totalPages: totalPages,
             data: books
         });
 
@@ -143,73 +151,75 @@ exports.deleteBook = async (req, res) => {
 };
 
 // borrow book
-exports.borrowBook = async (req,res) => {
-    try{
-        const {staffId, returnDate} = req.body;
-        const studentId = req.user.id;
+// exports.borrowBook = async (req,res) => {
+//     try{
+//          console.log(req.user);
+//         if (!req.user || req.user.role !== 'student') {
+//     return res.status(403).json({ message: "Only students can borrow books" });
+// }
 
-         if (!req.user || req.user.role !== 'student') {
-    return res.status(403).json({ message: "Only students can borrow books" });
-}
+//         const {staffId, returnDate} = req.body;
+//         const studentId = req.user.id;
 
-        // validation
-        if(!studentId || !staffId || !returnDate){
-            return res.status(400).json({message: "All fields are required"});
-        }
+         
+//         // validation
+//         if(!studentId || !staffId || !returnDate){
+//             return res.status(400).json({message: "All fields are required"});
+//         }
 
-        const bookId = req.params.id;
-        const book = await BookInfo.findById(bookId);
+//         const bookId = req.params.id;
+//         const book = await BookInfo.findById(bookId);
 
-        if(!book)
-            return res.status(404).json({message: 'Book not found'});
+//         if(!book)
+//             return res.status(404).json({message: 'Book not found'});
 
-        if(book.status === "OUT")
-            return res.status(400).json({message: 'Book is already out!'});
+//         if(book.status === "OUT")
+//             return res.status(400).json({message: 'Book is already out!'});
 
-        book.status = "OUT";
-        book.borrowedBy = studentId;
-        book.issuedBy = staffId;
-        book.returnDate = returnDate;
+//         book.status = "OUT";
+//         book.borrowedBy = studentId;
+//         book.issuedBy = staffId;
+//         book.returnDate = returnDate;
 
-        await book.save();
+//         await book.save();
 
 
-        res.status(200).json({message: 'Book borrowed successfully'});
-    }catch(error){
-        return res.status(500).json({message: error.message});   
-    }
-}
+//         res.status(200).json({message: 'Book borrowed successfully'});
+//     }catch(error){
+//         return res.status(500).json({message: error.message});   
+//     }
+// }
 
 // return book
-exports.returnBook = async (req, res) => {
-    try {
-        const bookId = req.params.id;
-        const book = await BookInfo.findById(bookId);
+// exports.returnBook = async (req, res) => {
+//     try {
+//         const bookId = req.params.id;
+//         const book = await BookInfo.findById(bookId);
 
-        if (!req.user || req.user.role !== 'student') {
-    return res.status(403).json({ message: "Only students can return books" });
-}
+//         if (!req.user || req.user.role !== 'student') {
+//     return res.status(403).json({ message: "Only students can return books" });
+// }
 
-        // check if book exists
-        if (!book)
-            return res.status(404).json({ message: 'Book not found' });
+//         // check if book exists
+//         if (!book)
+//             return res.status(404).json({ message: 'Book not found' });
         
-        // check if book is already returned
-        if(book.status === "IN"){
-            return res.status(400).json({message: "Book is already returned" });
-        }
+//         // check if book is already returned
+//         if(book.status === "IN"){
+//             return res.status(400).json({message: "Book is already returned" });
+//         }
 
-        // reset fields
-        book.status = "IN";
-        book.borrowedBy = null;
-        book.issuedBy = null;
-        book.returnDate = null;
+//         // reset fields
+//         book.status = "IN";
+//         book.borrowedBy = null;
+//         book.issuedBy = null;
+//         book.returnDate = null;
 
-        await book.save();
+//         await book.save();
 
-        res.status(200).json({ message: 'Book returned successfully', book });
-    } catch (error) {
-        res.status(500).json({ message: error.message });
-    }
-};
+//         res.status(200).json({ message: 'Book returned successfully', book });
+//     } catch (error) {
+//         res.status(500).json({ message: error.message });
+//     }
+// };
 

@@ -7,6 +7,8 @@ const checkRole = require('../middleware/role')
 const router = express.Router();
 const bookController = require('../controllers/bookControllers')
 
+const {returnBook} = require('../controllers/bookControllers')
+
 //all the routes related to book
 router.get('/', bookController.getAllBooks);
 router.get('/:id', bookController.getSingleBook);
@@ -15,7 +17,7 @@ router.put('/:id', authMiddleware, checkRole('libraryAttendant'), bookController
 router.delete('/:id', authMiddleware, checkRole('libraryAttendant'), bookController.deleteBook);
 
 // borrow and return book
-router.post('/borrow/:id', authMiddleware, checkRole('student'), bookController.borrowBook);
-router.post('/return/:id', authMiddleware, checkRole('student'), bookController.returnBook);
+// router.post('/borrow/:id', authMiddleware, checkRole('student'), bookController.borrowBook);
+// router.patch('/return/:id', authMiddleware, checkRole('student'), bookController.returnBook);
 
 module.exports = router;

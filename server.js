@@ -6,7 +6,8 @@ const bookRoutes = require('./routes/book-routes');
 const authorRoutes = require('./routes/author-routes');
 const librarianRoutes = require('./routes/librarian-routes');
 const studentRoutes = require('./routes/student-routes');
-const borrowbooks = require('./routes/author-routes')
+const borrowRoutes = require('./routes/borrowRoutes')
+const returnRoutes = require('./routes/returnRoutes')
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -24,7 +25,9 @@ app.use('/api/book', bookRoutes);
 app.use('/api/author', authorRoutes);
 app.use('/api/librarian', librarianRoutes);
 app.use('/api/student', studentRoutes);
-// api.use('/api/borrow', bookRoutes)
+app.use('/api/borrow', borrowRoutes);
+app.use('/api/return', returnRoutes);
+
 
 
 app.listen(PORT, () =>{
